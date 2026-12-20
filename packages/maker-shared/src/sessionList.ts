@@ -119,13 +119,12 @@ export function resolvePluginPageListActivity<T extends Pick<RemoteSessionLiveAc
   live: T,
 ): T | RemoteSessionLiveActivity {
   const phase = session.pluginPageActivityPhase;
-  if (session.source !== 'plugin-page' || !phase || phase === 'idle' ||
-      (live?.phase === 'error' && live.attention === true)) return live;
+  if (session.source !== 'plugin-page' || !phase || phase === 'idle') return live;
   return {
     sessionId: session.id,
     phase,
     compactDetail: session.preview ?? '',
-    attention: phase !== 'error' && live?.attention === true,
+    attention: phase === 'error' || live?.attention === true,
   };
 }
 

@@ -13,7 +13,7 @@ it('feeds plugin activity into the desktop row status without changing ordinary 
     sessionId: page.id, liveActivity: resolvePluginPageListActivity(page, errorUnread),
     hasAttentionNotification: false, isRunning: false, isUrgentFromContext: false, attentionKind: undefined,
   });
-  expect(resolveSidebarRightStatus(status)).toBe('error');
+  expect(resolveSidebarRightStatus(status)).toBe('running');
   expect(resolvePluginPageListActivity({ ...page, source: 'desktop' }, null)).toBeNull();
 });
 

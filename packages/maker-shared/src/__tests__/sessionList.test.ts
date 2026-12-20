@@ -16,6 +16,7 @@ import {
   remoteSessionControlsSummary,
   remoteSessionFilterLabel,
   remoteSessionOverviewCopy,
+  resolvePluginPageListActivity,
   type RemoteSessionListMessage as RemoteMessage,
   type RemoteSessionListSession as RemoteSession,
   sessionRowMessagePreview,
@@ -1366,5 +1367,28 @@ describe('isAutomationHiddenSidebarSession', () => {
     expect(isAutomationHiddenSidebarSession({ source: 'desktop', title: '#15717' })).toBe(false);
     expect(isAutomationHiddenSidebarSession({ source: 'desktop', title: '#1961' })).toBe(false);
     expect(isAutomationHiddenSidebarSession({ source: 'bot', title: 'Cindy', companion: { role: 'canonical' } })).toBe(false);
+  });
+});
+
+describe('resolvePluginPageListActivity', () => {
+  const page = { id: 'page-1', source: 'plugin-page', preview: 'Step failed' } as const;
+  const unreadError = { sessionId: 'page-1', phase: 'error', attention: true, compactDetail: 'Step failed' } as const;
+
+  it('shows the page phase after an unread error instead of pinning the old error', () => {
+    expect(resolvePluginPageListActivity({ ...page, preview: 'Running: retry', pluginPageActivityPhase: 'running' }, unreadError))
+      .toMatchObject({ phase: 'running', compactDetail: 'Running: retry' });
+    expect(resolvePluginPageListActivity({ ...page, preview: 'Waiting for you', pluginPageActivityPhase: 'needs-interaction' }, unreadError))
+      .toMatchObject({ phase: 'needs-interaction', compactDetail: 'Waiting for you' });
+  });
+
+  it('restores attention when the page fails again', () => {
+    const running = { sessionId: 'page-1', phase: 'running', attention: false, compactDetail: 'Running' } as const;
+    expect(resolvePluginPageListActivity({ ...page, pluginPageActivityPhase: 'error' }, running))
+      .toMatchObject({ phase: 'error', attention: true });
+  });
+
+  it('keeps the existing activity for idle pages and non plugin pages', () => {
+    expect(resolvePluginPageListActivity({ ...page, pluginPageActivityPhase: 'idle' }, unreadError)).toBe(unreadError);
+    expect(resolvePluginPageListActivity({ ...page, source: 'desktop', pluginPageActivityPhase: 'running' }, null)).toBeNull();
   });
 });
