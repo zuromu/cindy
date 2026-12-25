@@ -30,6 +30,7 @@ function contextSnapshotForStatus(
     (isCompactionSnapshot || (data.isRunning === false && data.status === 'Done')) &&
     typeof data.contextTokens === 'number'
   ) {
+    if (!isCompactionSnapshot && data.contextTokens === 0) return null;
     return {
       contextTokens: data.contextTokens,
       contextWindow: data.contextWindow ?? 0,
